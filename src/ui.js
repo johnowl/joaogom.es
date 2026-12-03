@@ -67,7 +67,7 @@ function skillsHTML() {
   <div class="phone">
     <div class="phone-notch"></div>
     <div class="phone-status"><span>${hh}:${mm}</span><span>5G ▮▮▮</span></div>
-    <div class="phone-app">
+    <div class="phone-screen"><div class="phone-app">
       <h2>Skills</h2>
       <p class="phone-sub">${esc(profile.name)} · ${esc(profile.role)}</p>
       ${skills.map((g) => `
@@ -75,7 +75,7 @@ function skillsHTML() {
           <h3>${esc(g.group)}</h3>
           <div class="skill-chips">${g.items.map((n) => `<span>${esc(n)}</span>`).join('')}</div>
         </section>`).join('')}
-    </div>
+    </div></div>
     <div class="phone-home"></div>
   </div>`;
 }

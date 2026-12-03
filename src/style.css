@@ -77,7 +77,7 @@ button { font: inherit; cursor: pointer; }
 #modal-content { overflow: auto; width: 100%; border-radius: 14px; scrollbar-width: thin; }
 #modal-close { position: absolute; top: -14px; right: -14px; width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--cream); color: var(--brown); font-size: 16px; z-index: 2; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); }
 #modal[data-kind='skills'] .modal-box { width: min(380px, 100%); }
-#modal[data-kind='skills'] #modal-content { border-radius: 46px; }
+#modal[data-kind='skills'] #modal-content { border-radius: 46px; overflow: hidden; display: flex; }
 
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .tags span { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: rgba(107, 66, 38, 0.1); color: var(--brown-2); font-family: 'Manrope', sans-serif; font-weight: 600; }
@@ -114,10 +114,14 @@ button { font: inherit; cursor: pointer; }
 .chapter::first-letter { }
 
 /* phone (skills) */
-.phone { position: relative; background: #0f1115; border-radius: 46px; padding: 14px; box-shadow: inset 0 0 0 2px #2c3038, 0 20px 50px rgba(0, 0, 0, 0.5); }
+.phone { position: relative; display: flex; flex-direction: column; width: 100%; max-height: min(86vh, 900px); background: #0f1115; border-radius: 46px; padding: 14px; box-shadow: inset 0 0 0 2px #2c3038, 0 20px 50px rgba(0, 0, 0, 0.5); }
 .phone-notch { position: absolute; top: 22px; left: 50%; width: 90px; height: 24px; background: #000; border-radius: 20px; transform: translateX(-50%); z-index: 2; }
 .phone-status { position: absolute; top: 24px; left: 38px; right: 38px; display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: #fff; z-index: 1; }
-.phone-app { background: linear-gradient(170deg, #0f5f6e 0%, #1a8a8f 35%, #f0c27b 100%); border-radius: 34px; padding: 62px 22px 30px; color: #fff; min-height: 560px; }
+.phone-screen { flex: 1; min-height: 0; display: flex; border-radius: 34px; overflow: hidden; background: linear-gradient(170deg, #0f5f6e 0%, #1a8a8f 35%, #f0c27b 100%); }
+/* only the screen scrolls; content fades out under the status bar like on a real phone */
+.phone-app { flex: 1; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 62px 22px 30px; color: #fff;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent 46px, #000 66px); mask-image: linear-gradient(to bottom, transparent 0, transparent 46px, #000 66px); }
+.phone-app::-webkit-scrollbar { display: none; }
 .phone-app h2 { margin: 0; font-size: 32px; font-weight: 700; }
 .phone-sub { margin: 2px 0 16px; opacity: 0.85; font-size: 13px; }
 .skill-group { background: rgba(255, 255, 255, 0.16); border-radius: 18px; padding: 12px 14px; margin-bottom: 12px; backdrop-filter: blur(10px); }
