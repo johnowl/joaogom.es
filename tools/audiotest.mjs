@@ -1,0 +1,12 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: 'new', args: ['--autoplay-policy=no-user-gesture-required'] });
+const p = await b.newPage(); const logs = [];
+p.on('console', m => { if (['error','warning'].includes(m.type())) logs.push(m.text()); });
+p.on('pageerror', e => logs.push('pageerror ' + e.message));
+await p.goto('http://localhost:5173/', { waitUntil: 'load' });
+await p.waitForFunction('window.__ready === true', { timeout: 45000 });
+await p.mouse.click(800, 450);
+await new Promise(r => setTimeout(r, 25000));
+const txt = await p.$eval('#btn-sound', e => e.textContent);
+console.log({ txt, logs });
+await b.close();

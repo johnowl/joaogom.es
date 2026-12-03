@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>João Paulo Gomes · Résumé</title>
+  <meta name="description" content="Interactive 3D résumé of João Paulo Gomes: take a seat at a beachfront Brazilian restaurant and explore experience, projects, skills and contact." />
+  <link rel="canonical" href="https://joaogom.es/" />
+  <meta name="theme-color" content="#2a1a10" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://joaogom.es/" />
+  <meta property="og:site_name" content="João Paulo Gomes" />
+  <meta property="og:title" content="João Paulo Gomes · Résumé" />
+  <meta property="og:description" content="Take a seat at a beachfront Brazilian restaurant and explore my experience, projects, skills and contact — an interactive 3D résumé." />
+  <meta property="og:image" content="https://joaogom.es/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="João Paulo Gomes · Résumé" />
+  <meta name="twitter:description" content="An interactive 3D résumé at a beachfront Brazilian restaurant." />
+  <meta name="twitter:image" content="https://joaogom.es/og.jpg" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8C%B4%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="app"></div>
+  <div id="vignette"></div>
+
+  <div id="loader">
+    <div class="loader-inner">
+      <svg viewBox="0 0 64 64" class="loader-palm" aria-hidden="true"><path fill="currentColor" d="M30 58c2-12 3-22 1-32h3c2 10 1 20-1 32z"/><path fill="currentColor" d="M32 25C24 17 12 17 5 24c8-3 17-2 27 1zM32 25c-4-9-14-15-24-13 9 2 17 7 24 13zM32 25c1-10 8-18 18-19-8 5-14 11-18 19zM32 25c7-6 18-7 27 0-9-2-18-2-27 0zM32 25c8 0 17 4 22 12-7-5-15-8-22-12zM32 25c-8 1-15 6-19 13 5-6 12-10 19-13z"/></svg>
+      <h1>Restaurante Brasileiro</h1>
+      <p>Setting your table by the sea…</p>
+      <div class="progress"><div id="progress-bar"></div></div>
+    </div>
+  </div>
+
+  <header id="hud">
+    <div class="brand"><span id="brand-logo"></span><div><strong id="brand-name"></strong><small id="brand-role"></small></div></div>
+    <div class="hud-actions">
+      <button id="btn-skip" class="ghost">Skip intro ⏭</button>
+      <button id="btn-replay" class="ghost">Replay intro ↺</button>
+      <button id="btn-sound" class="ghost round" aria-pressed="false" title="Ambient sound" aria-label="Ambient sound">♪</button>
+    </div>
+  </header>
+
+  <div id="intro">
+    <small>Welcome to the résumé of</small>
+    <h1 id="intro-name"></h1>
+    <p id="intro-role"></p>
+  </div>
+
+  <div id="labels"></div>
+
+  <footer id="bottom">
+    <p class="hint">Hover over the items on the table and click to explore</p>
+    <nav id="nav"></nav>
+  </footer>
+
+  <div id="modal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <button id="modal-close" aria-label="Close">✕</button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
