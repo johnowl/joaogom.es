@@ -10,7 +10,7 @@ export const profile = {
   summary:
     'Software engineer with 20 years of experience, from e-commerce and banking in Brazil to platform engineering in the Netherlands. ' +
     'Today I work at Rabobank on a platform engineering team: we create standards and reduce the cognitive load of developers ' +
-    'by providing a self-service platform. I also lead the Java chapter, organise the Server Side Chat meetup and write about software ' +
+    'by providing a self-service platform. I also lead the Java chapter and write about software ' +
     'in English and Portuguese. I wrote my first lines of code in 2001, in a technical course I took alongside high school.',
 };
 
@@ -88,7 +88,7 @@ export const education = [
 
 // Leather menu → "coffee": teaching, community and writing
 export const community = [
-  { title: 'Organizer · Server Side Chat meetup', place: 'Eindhoven', period: '2024 — present' },
+  { title: 'Organizer · Server Side Chat meetup', place: 'Eindhoven', period: '2024 — 2025' },
   { title: 'SQL Specialist Instructor', place: 'Digital House Brasil · São Paulo', period: '2018 — 2020' },
   { title: 'Writing in English', place: 'medium.com/@johnowl', period: 'ongoing', link: 'https://medium.com/@johnowl' },
   { title: 'Writing in Portuguese', place: 'blog.johnowl.com', period: 'since 2016', link: 'https://blog.johnowl.com/' },
