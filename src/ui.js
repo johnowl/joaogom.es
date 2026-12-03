@@ -1,4 +1,4 @@
-import { profile, experience, education, projects, skills, contact } from './data.js';
+import { profile, experience, education, community, projects, skills, contact } from './data.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -34,6 +34,12 @@ function experienceHTML() {
         <div class="dish-line"><span class="dish-name">${esc(e.course)}</span><span class="dots"></span><span class="dish-price">${esc(e.period)}</span></div>
         <div class="dish-company">${esc(e.school)}</div>
       </article>`).join('')}
+    <h3 class="course">Coffee · Community &amp; writing</h3>
+    ${community.map((c) => `
+      <article class="dish">
+        <div class="dish-line"><span class="dish-name">${esc(c.title)}</span><span class="dots"></span><span class="dish-price">${esc(c.period)}</span></div>
+        <div class="dish-company">${c.link ? `<a href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.place)}</a>` : esc(c.place)}</div>
+      </article>`).join('')}
   </div>`;
 }
 
@@ -67,9 +73,7 @@ function skillsHTML() {
       ${skills.map((g) => `
         <section class="skill-group">
           <h3>${esc(g.group)}</h3>
-          ${g.items.map(([n, v]) => `
-            <div class="skill"><div class="skill-top"><span>${esc(n)}</span><span>${v}%</span></div>
-            <div class="bar"><i style="--v:${v}%"></i></div></div>`).join('')}
+          <div class="skill-chips">${g.items.map((n) => `<span>${esc(n)}</span>`).join('')}</div>
         </section>`).join('')}
     </div>
     <div class="phone-home"></div>
@@ -84,10 +88,10 @@ function contactHTML() {
     <p class="letter-body">${esc(contact.message)}</p>
     <p class="letter-sign">Warmly,<br>${esc(profile.name)}</p>
     <div class="letter-links">
-      <a href="mailto:${esc(contact.email)}">✉ ${esc(contact.email)}</a>
-      <a href="${esc(contact.linkedin)}" target="_blank" rel="noopener">in LinkedIn</a>
-      <a href="${esc(contact.github)}" target="_blank" rel="noopener">⌥ GitHub</a>
-      ${contact.cv && contact.cv !== '#' ? `<a href="${esc(contact.cv)}" target="_blank" rel="noopener">⬇ Download résumé (PDF)</a>` : ''}
+      ${contact.email ? `<a href="mailto:${esc(contact.email)}">✉ ${esc(contact.email)}</a>` : ''}
+      ${[['linkedin', 'in LinkedIn'], ['github', '⌥ GitHub'], ['medium', 'M Medium'], ['blog', '✎ Blog (pt-BR)']]
+        .filter(([k]) => contact[k]).map(([k, t]) => `<a href="${esc(contact[k])}" target="_blank" rel="noopener">${t}</a>`).join('')}
+      ${contact.cv ? `<a href="${esc(contact.cv)}" target="_blank" rel="noopener">⬇ Download résumé (PDF)</a>` : ''}
     </div>
   </div>`;
 }
