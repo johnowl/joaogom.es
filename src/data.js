@@ -35,8 +35,8 @@ export const experience = [
   {
     role: 'Backend Platforms Guild Leader',
     company: 'WAES · Eindhoven',
-    period: '2023 — present',
-    description: 'Leading the back-end guild: knowledge sharing, tech talks and best practices for back-end engineers.',
+    period: '2023 — 2025',
+    description: 'Led the back-end guild: knowledge sharing, tech talks and best practices for back-end engineers.',
     highlights: ['Back-end', 'Community', 'OOP'],
   },
   {
