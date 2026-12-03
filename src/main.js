@@ -149,8 +149,11 @@ const lookCurve = new THREE.CatmullRomCurve3([
 ], false, 'centripetal');
 const SEAT_POS_L = H(0.02, DECK_Y + 1.2, 0.98);
 const SEAT_LOOK_L = H(-0.05, HERO.top - 0.1, -1.05);
-const SEAT_POS_P = H(0.02, HERO.top + 1.3, 1.25);
-const SEAT_LOOK_P = H(0.0, HERO.top - 0.05, -0.12);
+// portrait phones: a narrow screen can't fit the whole table at eye level with a normal lens, so sit a little
+// further back with a wider lens, still at seated eye height, so the sea stays visible above the table
+const [PE_Y, PE_Z, PL_Y, PL_Z, P_FOV] = (DEV && params.get('pseat')?.split(',').map(Number)) || [0.6, 1.3, -0.22, -0.35, 80];
+const SEAT_POS_P = H(0.02, HERO.top + PE_Y, PE_Z);
+const SEAT_LOOK_P = H(0.0, HERO.top + PL_Y, PL_Z);
 const HERO_W = H(0, HERO.top, 0);
 const BASE_FOV = camera.fov;
 const SEAT_POS = new THREE.Vector3(), SEAT_LOOK = new THREE.Vector3();
@@ -160,6 +163,14 @@ function updateSeat() {
   SEAT_POS.lerpVectors(SEAT_POS_L, SEAT_POS_P, k);
   SEAT_LOOK.lerpVectors(SEAT_LOOK_L, SEAT_LOOK_P, k);
   state.seatK = k;
+}
+// on narrow screens the four items move closer together so the camera can sit nearer and show them bigger
+function compactTable(k) {
+  const f = 1 - 0.3 * k;
+  for (const item of world.table.items) {
+    if (item.userData.baseX === undefined) item.userData.baseX = item.position.x;
+    item.position.x = item.userData.baseX * f;
+  }
 }
 const TL = { hold: 2.6, walk: 10, sit: 2.6 };
 const TOTAL = TL.hold + TL.walk + TL.sit;
@@ -214,9 +225,11 @@ function updateCamera(dt) {
     lookQuat(SEAT_POS, SEAT_LOOK, qB);
     camera.quaternion.slerpQuaternions(qA, qB, p);
     if (raw >= 1 && !state.seated) onSeated();
-    const fov = BASE_FOV + (75 - BASE_FOV) * (state.seatK || 0) * p;
+    const fov = BASE_FOV + (P_FOV - BASE_FOV) * (state.seatK || 0) * p;
     if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
     setChairPull(1 - p);
+    // portrait: the camera sits behind the chair, so its backrest would fill the bottom of the screen
+    if ((state.seatK || 0) > 0.5 && p > 0.85) world.rest.heroChair.visible = false;
     if (state.seated) {
       // gentle look-around following the pointer
       // ease the look-around in after sitting so the view doesn't jump towards wherever the mouse is
@@ -336,12 +349,14 @@ addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   updateSeat();
+  if (world) compactTable(state.seatK);
   renderer.setSize(innerWidth, innerHeight);
   composer.setSize(innerWidth, innerHeight);
 });
 
 (async () => {
   world = await build();
+  compactTable(state.seatK);
   ui = initUI({
     onSkip: () => { if (!state.seated) state.skipping = true; },
     onReplay: () => { state.t = 0; state.seated = false; bokeh.enabled = false; ui.onReplay(); },
