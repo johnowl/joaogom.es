@@ -209,11 +209,15 @@ export function createAudio() {
     started = true;
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
-    amb = ctx.createGain(); amb.gain.value = 0; amb.connect(master);
+    // the sea is heard from inside the restaurant: quieter, with the highs softened by the room
+    const room = ctx.createBiquadFilter(); room.type = 'lowpass'; room.frequency.value = 2400; room.Q.value = 0.5;
+    const shelf = ctx.createBiquadFilter(); shelf.type = 'highshelf'; shelf.frequency.value = 1200; shelf.gain.value = -5;
+    room.connect(shelf); shelf.connect(master);
+    amb = ctx.createGain(); amb.gain.value = 0; amb.connect(room);
     sfx = ctx.createGain(); sfx.gain.value = 0.9; sfx.connect(master);
     noise.white = makeNoise('white', 4); noise.pink = makeNoise('pink', 11); noise.brown = makeNoise('brown', 13);
     startOcean();
-    amb.gain.setTargetAtTime(0.85, ctx.currentTime, 1.5); // fade the sea in
+    amb.gain.setTargetAtTime(0.4, ctx.currentTime, 1.5); // fade the sea in (background level, under the UI sounds)
     listeners.forEach((fn) => fn());
   }
 
