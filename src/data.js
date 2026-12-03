@@ -10,20 +10,12 @@ export const profile = {
   summary:
     'Software engineer with 20 years of experience, from e-commerce and banking in Brazil to platform engineering in the Netherlands. ' +
     'Today I work at Rabobank on a platform engineering team: we create standards and reduce the cognitive load of developers ' +
-    'by providing a self-service platform. I also lead the Java chapter and write about software ' +
+    'by providing a self-service platform. I also write about software ' +
     'in English and Portuguese. I wrote my first lines of code in 2001, in a technical course I took alongside high school.',
 };
 
 // Leather menu → Experience ("main courses")
 export const experience = [
-  {
-    role: 'Java Chapter Lead',
-    company: 'Rabobank · Utrecht',
-    period: '2025 — present',
-    description:
-      'Leading the Java chapter: sharing practices, aligning standards and helping engineers grow across teams.',
-    highlights: ['Java', 'Leadership', 'Standards'],
-  },
   {
     role: 'Senior Software Engineer · Platform Engineering',
     company: 'Rabobank (via WAES) · Hybrid',
@@ -31,6 +23,13 @@ export const experience = [
     description:
       'Platform engineering team building a self-service platform that sets standards and reduces the cognitive load of developers.',
     highlights: ['Platform Engineering', 'Kotlin', 'Java', 'Agile'],
+  },
+  {
+    role: 'Backend Platforms Guild Leader',
+    company: 'WAES · Eindhoven',
+    period: '2023 — 2025',
+    description: 'Led the back-end guild: knowledge sharing, tech talks and best practices for back-end engineers.',
+    highlights: ['Back-end', 'Community', 'OOP'],
   },
   {
     role: 'Software Engineering Specialist',
@@ -147,7 +146,7 @@ export const skills = [
   { group: 'Back-end & Platform', items: ['Feature Flags', 'Rule Engines', 'Spring Boot', 'Spring Cloud Gateway', 'Spring AI', 'OpenAPI', 'OpenRewrite', 'Platform Engineering', 'Developer Experience'] },
   { group: 'Cloud & Data', items: ['AWS', 'AWS Lambda', 'SQL Server', 'Oracle', 'NoSQL'] },
   { group: 'Practices', items: ['Back-end Development', 'OOP', 'Agile', 'Automated Testing', 'Software Architecture'] },
-  { group: 'People', items: ['Chapter Lead', 'Meetup Organizer', 'Teaching', 'Technical Writing'] },
+  { group: 'People', items: ['Guild Leader', 'Meetup Organizer', 'Teaching', 'Technical Writing'] },
 ];
 
 // Envelope → Contact
