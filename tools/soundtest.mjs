@@ -9,15 +9,15 @@ await p.waitForFunction('window.__ready === true', { timeout: 45000 }); await ne
 const label = () => p.$eval('#btn-sound', e => e.textContent.trim());
 const wait = (ms) => new Promise(r => setTimeout(r, ms));
 const out = { initial: await label() };
-await p.mouse.click(700, 400); await p.keyboard.press('Space');
+await p.mouse.click(700, 120); await p.keyboard.press('Space');
 await p.click('#btn-skip'); await wait(4000);
 out.afterOtherClicks = await label();
 await p.click('#btn-sound'); await wait(300); out.afterSoundClick = await label();
 await p.evaluate(() => document.querySelectorAll('.chip')[1].click()); await wait(500);
-await p.keyboard.press('Escape'); await p.mouse.click(700, 400); await wait(300);
+await p.keyboard.press('Escape'); await wait(900); await p.mouse.click(700, 120); await wait(300);
 out.stillOnAfterOtherClicks = await label();
 await p.click('#btn-sound'); await wait(300); out.afterSecondSoundClick = await label();
-await p.mouse.click(700, 400); await p.click('#btn-replay').catch(() => {}); await wait(300);
+await p.mouse.click(700, 120); await p.click('#btn-replay').catch(() => {}); await wait(300);
 out.stillOffAfterOtherClicks = await label();
 console.log(out, logs);
 await b.close();
