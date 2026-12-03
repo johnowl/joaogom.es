@@ -33,13 +33,6 @@ export const experience = [
     highlights: ['Platform Engineering', 'Kotlin', 'Java', 'Agile'],
   },
   {
-    role: 'Backend Platforms Guild Leader',
-    company: 'WAES · Eindhoven',
-    period: '2023 — 2025',
-    description: 'Led the back-end guild: knowledge sharing, tech talks and best practices for back-end engineers.',
-    highlights: ['Back-end', 'Community', 'OOP'],
-  },
-  {
     role: 'Software Engineering Specialist',
     company: 'Itaú Unibanco · São Paulo',
     period: '2020 — 2022',
@@ -154,7 +147,7 @@ export const skills = [
   { group: 'Back-end & Platform', items: ['Feature Flags', 'Rule Engines', 'Spring Boot', 'Spring Cloud Gateway', 'Spring AI', 'OpenAPI', 'OpenRewrite', 'Platform Engineering', 'Developer Experience'] },
   { group: 'Cloud & Data', items: ['AWS', 'AWS Lambda', 'SQL Server', 'Oracle', 'NoSQL'] },
   { group: 'Practices', items: ['Back-end Development', 'OOP', 'Agile', 'Automated Testing', 'Software Architecture'] },
-  { group: 'People', items: ['Chapter Lead', 'Guild Leader', 'Meetup Organizer', 'Teaching', 'Technical Writing'] },
+  { group: 'People', items: ['Chapter Lead', 'Meetup Organizer', 'Teaching', 'Technical Writing'] },
 ];
 
 // Envelope → Contact
