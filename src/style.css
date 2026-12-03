@@ -137,8 +137,8 @@ button { font: inherit; cursor: pointer; }
 .phone-home { width: 120px; height: 5px; border-radius: 5px; background: rgba(255, 255, 255, 0.7); margin: 10px auto 2px; }
 
 /* letter (contact) */
-.letter { position: relative; background: #fffaf0; color: #33261c; padding: 46px 40px 34px; border-radius: 6px; box-shadow: 0 0 0 10px #c9a878, 0 0 0 11px rgba(110, 80, 40, 0.4); margin: 11px; font-family: 'Caveat', cursive; background-image: repeating-linear-gradient(transparent 0 33px, rgba(80, 120, 170, 0.18) 33px 34px); }
-.seal { position: absolute; top: -26px; left: 50%; transform: translateX(-50%); width: 62px; height: 62px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #9a5a2c, #5a2a12); display: grid; place-items: center; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35); }
+.letter { position: relative; background: #fffaf0; color: #33261c; padding: 96px 40px 34px; border-radius: 6px; box-shadow: 0 0 0 10px #c9a878, 0 0 0 11px rgba(110, 80, 40, 0.4); margin: 11px; font-family: 'Caveat', cursive; background-image: repeating-linear-gradient(transparent 0 33px, rgba(80, 120, 170, 0.18) 33px 34px); }
+.seal { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); width: 62px; height: 62px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #9a5a2c, #5a2a12); display: grid; place-items: center; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35); }
 .seal svg { width: 34px; color: #3a1a08; }
 .letter-greet { font-size: 34px; margin: 0 0 6px; }
 .letter-body { font-size: 26px; line-height: 34px; margin: 0 0 14px; }
@@ -154,7 +154,7 @@ button { font: inherit; cursor: pointer; }
   .menu-paper { padding: 22px 18px; border-width: 9px; }
   .book { padding: 22px 18px 24px 24px; }
   .book-pages { grid-template-columns: 1fr; }
-  .letter { padding: 40px 20px 24px; }
+  .letter { padding: 92px 20px 24px; }
   .hint { display: none; }
   #modal-close { top: -8px; right: -6px; }
 }
