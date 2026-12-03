@@ -207,22 +207,20 @@ function setChairPull(k) {
 function updateCamera(dt) {
   if (DEBUG_CAM) { camera.position.copy(L(DEBUG_CAM[0], DEBUG_CAM[1], DEBUG_CAM[2])); camera.lookAt(L(DEBUG_CAM[3], DEBUG_CAM[4], DEBUG_CAM[5])); return; }
   const t = state.t;
-  if (t < TL.hold) {
+  if (t < TL.hold + TL.walk) {
+    state.sitFrom = null;
+    // one continuous walk: the slow start of the ease is the "pause at the entrance", with no stop in between
     setChairPull(1);
-    const k = easeSine(t / TL.hold) * 0.6;
-    camera.position.copy(posCurve.getPointAt(0)).add(P(0, 0, -k));
-    camera.quaternion.copy(lookQuat(camera.position, lookCurve.getPoint(0), qA));
-  } else if (t < TL.hold + TL.walk) {
-    setChairPull(1);
-    const raw = (t - TL.hold) / TL.walk;
+    const raw = t / (TL.hold + TL.walk);
     const p = easeInOut(raw);
-    const pos = posCurve.getPointAt(Math.min(1, p + 0.0)).clone();
-    const start = posCurve.getPointAt(0).add(P(0, 0, -0.6));
-    if (p < 0.02) pos.lerp(start, 1 - p / 0.02);
+    const pos = posCurve.getPointAt(Math.min(1, p)).clone();
     const speed = Math.sin(Math.PI * raw);
     pos.y += Math.sin(p * posCurve.getLength() * 2 * Math.PI / 1.4) * 0.018 * speed;
     camera.position.copy(pos);
-    camera.quaternion.copy(lookQuat(pos, lookCurve.getPoint(easeSine(raw)), qA));
+    lookQuat(pos, lookCurve.getPoint(easeSine(raw)), qA);
+    // damp the head turn so kinks in the look path never show up as a jerk
+    if (dt > 0 && raw > 0.002) camera.quaternion.slerp(qA, 1 - Math.exp(-dt / 0.28));
+    else camera.quaternion.copy(qA);
   } else {
     const raw = Math.min(1, (t - TL.hold - TL.walk) / TL.sit);
     const p = easeInOut(raw);
@@ -230,7 +228,9 @@ function updateCamera(dt) {
     const pos = from.clone().lerp(SEAT_POS, p);
     pos.y -= Math.sin(Math.PI * p) * 0.08;
     camera.position.copy(pos);
-    lookQuat(from, lookCurve.getPoint(1), qA);
+    // start the sit from wherever the (damped) walk left the head, so there is no snap
+    if (!state.sitFrom) state.sitFrom = raw < 0.05 && dt > 0 ? camera.quaternion.clone() : lookQuat(from, lookCurve.getPoint(1), new THREE.Quaternion());
+    qA.copy(state.sitFrom);
     lookQuat(SEAT_POS, SEAT_LOOK, qB);
     camera.quaternion.slerpQuaternions(qA, qB, p);
     if (raw >= 1 && !state.seated) onSeated();
@@ -414,7 +414,7 @@ addEventListener('resize', () => {
   ui.onStart();
   clock.start();
   window.__ready = true;
-  if (DEV) window.__debug = { camera, state, bokeh, bloom, composer, renderer, scene, world, Q, tierInfo };
+  if (DEV) window.__debug = { updateCamera, camera, state, bokeh, bloom, composer, renderer, scene, world, Q, tierInfo };
   if (DEV) console.info('quality', tierInfo, Q);
   animate();
 })();
