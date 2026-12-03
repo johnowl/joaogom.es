@@ -11,6 +11,7 @@ import { createRestaurant, HERO, DECK_Y, toWorld, heroLocal } from './restaurant
 import { createTableItems } from './tableItems.js';
 import { initUI } from './ui.js';
 import { createAudio } from './audio.js';
+import { TIERS, detectTier, createGovernor } from './quality.js';
 const audio = createAudio();
 import './style.css';
 
@@ -20,6 +21,10 @@ const DEV = import.meta.env.DEV;
 const DEBUG_T = DEV && params.has('t') ? parseFloat(params.get('t')) : null;
 const FREEZE = DEV && params.has('freeze');
 const isMobile = matchMedia('(pointer: coarse)').matches || innerWidth < 760;
+const tierInfo = detectTier(isMobile, params.get('q'));
+const Q = { ...TIERS[tierInfo.name] };
+Q.prCap = Math.min(Q.prCap, isMobile ? 1.5 : Q.prCap, devicePixelRatio || 1);
+Q.prMin = Math.min(Q.prMin, Q.prCap);
 
 const loaderEl = document.getElementById('loader');
 const progressEl = document.getElementById('progress-bar');
@@ -28,12 +33,15 @@ const frame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r,
 
 // ---------------- renderer ----------------
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 1.5 : 1.75));
+renderer.setPixelRatio(Q.prCap);
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = Q.softShadows ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+// the scene is almost static: shadow maps are redrawn only every few frames or when something moves
+renderer.shadowMap.autoUpdate = false;
+renderer.shadowMap.needsUpdate = true;
 document.getElementById('app').appendChild(renderer.domElement);
 T.setAniso(renderer.capabilities.getMaxAnisotropy());
 
@@ -60,7 +68,7 @@ async function build() {
   sun.position.copy(SUN_DIR).multiplyScalar(70).add(new THREE.Vector3(3, 0, -3));
   sun.target.position.set(3, 0, -3);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(isMobile ? 2048 : 4096, isMobile ? 2048 : 4096);
+  sun.shadow.mapSize.set(Math.min(Q.sunShadow, isMobile ? 2048 : 4096), Math.min(Q.sunShadow, isMobile ? 2048 : 4096));
   const sc = sun.shadow.camera;
   sc.left = -24; sc.right = 24; sc.top = 24; sc.bottom = -24; sc.near = 10; sc.far = 160;
   sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.025;
@@ -82,7 +90,7 @@ async function build() {
   // a few real point lights (the rest of the lamps glow via emissive + bloom)
   const near = rest.lights
     .map((p) => ({ p, d: p.distanceTo(new THREE.Vector3(HERO.x, 2, HERO.z)) }))
-    .sort((a, b) => a.d - b.d).slice(0, 5).map((o) => o.p);
+    .sort((a, b) => a.d - b.d).slice(0, Q.lamps).map((o) => o.p);
   for (const p of near) {
     const l = new THREE.PointLight(0xffb066, 6, 7, 2);
     l.position.copy(p);
@@ -92,7 +100,7 @@ async function build() {
   const shaft = new THREE.SpotLight(0xffc27a, 9, 16, 0.4, 0.9, 1.6);
   shaft.position.set(8.0, 3.4, 2.4);
   shaft.target.position.set(HERO.x, HERO.top, HERO.z);
-  shaft.castShadow = true; shaft.shadow.mapSize.set(1024, 1024); shaft.shadow.bias = -0.0005; shaft.shadow.camera.near = 3;
+  shaft.castShadow = Q.spotShadow; shaft.shadow.mapSize.set(1024, 1024); shaft.shadow.bias = -0.0005; shaft.shadow.camera.near = 3;
   rest.frame.add(shaft, shaft.target);
   const facade = new THREE.PointLight(0xffc080, 5, 6, 2); facade.position.set(-4.9, 2.2, 6.3); rest.frame.add(facade);
 
@@ -114,7 +122,7 @@ async function build() {
 }
 
 // ---------------- post-processing ----------------
-const rt = new THREE.WebGLRenderTarget(innerWidth, innerHeight, { type: THREE.HalfFloatType, samples: isMobile ? 2 : 4 });
+const rt = new THREE.WebGLRenderTarget(innerWidth, innerHeight, { type: THREE.HalfFloatType, samples: isMobile ? Math.min(2, Q.msaa) : Q.msaa });
 const composer = new EffectComposer(renderer, rt);
 composer.setPixelRatio(renderer.getPixelRatio());
 composer.addPass(new RenderPass(scene, camera));
@@ -122,7 +130,8 @@ const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight 
 composer.addPass(bloom);
 const bokeh = new BokehPass(scene, camera, { focus: 0.8, aperture: 0.0016, maxblur: 0.006 });
 bokeh.enabled = false;
-if (!isMobile) composer.addPass(bokeh);
+const useBokeh = () => !isMobile && Q.bokeh;
+composer.addPass(bokeh);
 const grade = new ShaderPass({
   uniforms: { tDiffuse: { value: null } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
@@ -249,7 +258,7 @@ let ui, world;
 function onSeated() {
   state.seated = true;
   state.seatT = 0; state.yaw = 0; state.pitch = 0;
-  bokeh.enabled = !isMobile;
+  bokeh.enabled = useBokeh();
   ui.onSeated();
 }
 
@@ -307,10 +316,32 @@ function updateLabels() {
   }
 }
 
+// ---------------- quality governor ----------------
+function setRatio(pr) {
+  renderer.setPixelRatio(pr);
+  composer.setPixelRatio(pr);
+  renderer.setSize(innerWidth, innerHeight);
+  composer.setSize(innerWidth, innerHeight);
+  needsRender = true;
+}
+const governor = createGovernor({
+  tier: Q,
+  getRatio: () => renderer.getPixelRatio(),
+  setRatio,
+  levers: [
+    () => { Q.bokeh = false; bokeh.enabled = false; },
+    () => { Q.shadowEvery = Infinity; },
+    () => { bloom.enabled = false; },
+  ],
+});
+
 // ---------------- loop ----------------
 const clock = new THREE.Clock();
-function animate() {
-  const dt = Math.min(clock.getDelta(), 0.05);
+let frameNo = 0, needsRender = true, openSince = -1;
+function animate(now) {
+  requestAnimationFrame(animate);
+  const raw = clock.getDelta();
+  const dt = Math.min(raw, 0.05);
   const time = clock.elapsedTime;
   if (!FREEZE) state.t += dt * (state.skipping ? 6 : 1);
   if (state.t >= TOTAL) state.skipping = false;
@@ -328,12 +359,18 @@ function animate() {
   const f = 0.85 + Math.sin(time * 13) * 0.06 + Math.sin(time * 23.7) * 0.05 + Math.random() * 0.05;
   L.candle.intensity = 0.1 * f; L.flame.scale.set(0.045 * (0.9 + f * 0.1), 0.075 * f, 1);
   // hover / focus animation for items
+  let moving = state.t > TL.hold + TL.walk && !state.seated; // the chair slides in while sitting down
   for (const item of world.table.items) {
     const target = item === state.focusItem && ui.isOpen() ? 0.06 : item.userData.hover ? 0.018 : 0;
-    item.position.y += (target - item.position.y) * Math.min(1, dt * 8);
     const tilt = item === state.focusItem && ui.isOpen() ? 0.25 : 0;
+    if (Math.abs(target - item.position.y) > 1e-4 || Math.abs(tilt - item.rotation.x) > 1e-4) moving = true;
+    item.position.y += (target - item.position.y) * Math.min(1, dt * 8);
     item.rotation.x += (tilt - item.rotation.x) * Math.min(1, dt * 6);
   }
+  // while a section is open the scene sits behind a blurred backdrop: stop drawing once the item has settled
+  if (ui.isOpen()) { if (openSince < 0) openSince = time; } else openSince = -1;
+  const paused = openSince >= 0 && time - openSince > 0.9 && !moving;
+  if (paused && !needsRender) return;
   if (bokeh.enabled) {
     const fd = camera.position.distanceTo(HERO_W);
     bokeh.uniforms.focus.value = fd;
@@ -341,8 +378,11 @@ function animate() {
     bokeh.uniforms.maxblur.value = 0.006 * THREE.MathUtils.smoothstep(state.seatT || 0, 0, 1.4);
   }
   if (state.seated) updateLabels();
+  frameNo++;
+  if (moving || frameNo % Q.shadowEvery === 0) renderer.shadowMap.needsUpdate = true;
   composer.render();
-  requestAnimationFrame(animate);
+  needsRender = false;
+  if (!paused && !FREEZE) governor.sample(raw * 1000, now ?? performance.now());
 }
 
 addEventListener('resize', () => {
@@ -352,6 +392,7 @@ addEventListener('resize', () => {
   if (world) compactTable(state.seatK);
   renderer.setSize(innerWidth, innerHeight);
   composer.setSize(innerWidth, innerHeight);
+  needsRender = true;
 });
 
 (async () => {
@@ -373,6 +414,7 @@ addEventListener('resize', () => {
   ui.onStart();
   clock.start();
   window.__ready = true;
-  if (DEV) window.__debug = { camera, state, bokeh };
+  if (DEV) window.__debug = { camera, state, bokeh, bloom, composer, renderer, scene, world, Q, tierInfo };
+  if (DEV) console.info('quality', tierInfo, Q);
   animate();
 })();
