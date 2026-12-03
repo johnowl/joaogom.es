@@ -170,7 +170,7 @@ const tmpM = new THREE.Matrix4();
 const qA = new THREE.Quaternion(), qB = new THREE.Quaternion();
 function lookQuat(pos, target, out) { tmpM.lookAt(pos, target, camera.up); return out.setFromRotationMatrix(tmpM); }
 
-const state = { seatK: 0, t: DEBUG_T ?? 0, seated: false, skipping: false, pointer: new THREE.Vector2(), yaw: 0, pitch: 0, focusItem: null };
+const state = { seatK: 0, t: DEBUG_T ?? 0, seated: false, skipping: false, pointer: new THREE.Vector2(), seatT: 0, yaw: 0, pitch: 0, focusItem: null };
 updateSeat();
 
 const DEBUG_CAM = DEV ? params.get('cam')?.split(',').map(Number) : null;
@@ -219,7 +219,10 @@ function updateCamera(dt) {
     setChairPull(1 - p);
     if (state.seated) {
       // gentle look-around following the pointer
-      const ty = -state.pointer.x * 0.2, tp = state.pointer.y * 0.09;
+      // ease the look-around in after sitting so the view doesn't jump towards wherever the mouse is
+      state.seatT += dt;
+      const ease = THREE.MathUtils.smoothstep(state.seatT, 0.3, 2.2);
+      const ty = -state.pointer.x * 0.2 * ease, tp = state.pointer.y * 0.09 * ease;
       state.yaw += (ty - state.yaw) * Math.min(1, dt * 3);
       state.pitch += (tp - state.pitch) * Math.min(1, dt * 3);
       const qy = new THREE.Quaternion().setFromAxisAngle(P(0, 1, 0), state.yaw);
@@ -232,6 +235,7 @@ function updateCamera(dt) {
 let ui, world;
 function onSeated() {
   state.seated = true;
+  state.seatT = 0; state.yaw = 0; state.pitch = 0;
   bokeh.enabled = !isMobile;
   ui.onSeated();
 }
@@ -320,6 +324,8 @@ function animate() {
   if (bokeh.enabled) {
     const fd = camera.position.distanceTo(HERO_W);
     bokeh.uniforms.focus.value = fd;
+    // fade the depth of field in instead of popping it on
+    bokeh.uniforms.maxblur.value = 0.006 * THREE.MathUtils.smoothstep(state.seatT || 0, 0, 1.4);
   }
   if (state.seated) updateLabels();
   composer.render();
@@ -352,5 +358,6 @@ addEventListener('resize', () => {
   ui.onStart();
   clock.start();
   window.__ready = true;
+  if (DEV) window.__debug = { camera, state, bokeh };
   animate();
 })();
