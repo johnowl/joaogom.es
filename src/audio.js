@@ -1,9 +1,9 @@
 // Procedural sound: ocean ambience + small UI/object effects (Web Audio, no files).
-// Browsers only allow audio after a user gesture, so everything starts on the first click/tap/key.
+// Off by default; it starts only when the visitor turns it on with the sound button.
 
 export function createAudio() {
   let ctx = null, master = null, amb = null, sfx = null;
-  let muted = false, started = false;
+  let muted = true, started = false;
   const noise = {};
   const listeners = new Set();
 
@@ -208,7 +208,7 @@ export function createAudio() {
     if (started) return;
     started = true;
     ctx = new (window.AudioContext || window.webkitAudioContext)();
-    master = ctx.createGain(); master.gain.value = muted ? 0 : 0.9; master.connect(ctx.destination);
+    master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
     amb = ctx.createGain(); amb.gain.value = 0; amb.connect(master);
     sfx = ctx.createGain(); sfx.gain.value = 0.9; sfx.connect(master);
     noise.white = makeNoise('white', 4); noise.pink = makeNoise('pink', 11); noise.brown = makeNoise('brown', 13);
@@ -217,17 +217,18 @@ export function createAudio() {
     listeners.forEach((fn) => fn());
   }
 
-  // unlock on the first user gesture
-  const unlock = () => { start(); ctx?.resume(); };
-  ['pointerdown', 'keydown', 'touchstart'].forEach((e) => addEventListener(e, unlock, { once: false, passive: true }));
-
   return {
     get started() { return started; },
     get muted() { return muted; },
     onStart(fn) { listeners.add(fn); },
+    // sound is opt-in: only the sound button calls this (browsers need a user gesture anyway)
     setMuted(m) {
       muted = m;
-      if (master) master.gain.setTargetAtTime(m ? 0 : 0.9, ctx.currentTime, 0.25);
+      if (!m && !started) start();
+      if (ctx) {
+        if (!m) ctx.resume();
+        master.gain.setTargetAtTime(m ? 0 : 0.9, ctx.currentTime, 0.25);
+      }
     },
     play(name) { if (started && !muted && FX[name]) FX[name](); },
   };

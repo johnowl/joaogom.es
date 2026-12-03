@@ -127,16 +127,15 @@ export function initUI({ onSkip, onReplay, onOpen, onClose, audio }) {
   modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && openSection) close(); });
 
-  // sound: starts with the first click/tap anywhere; this button mutes/unmutes
+  // sound: off until the visitor turns it on here; the same button mutes/unmutes
   const sb = $('#btn-sound');
   const syncSound = () => {
-    const on = audio.started && !audio.muted;
+    const on = !audio.muted;
     sb.classList.toggle('on', on);
     sb.setAttribute('aria-pressed', on);
-    sb.innerHTML = !audio.started ? '♪ <span>Tap for sound</span>' : on ? '♪ <span>Sound on</span>' : '♪ <span>Muted</span>';
+    sb.innerHTML = on ? '♪ <span>Sound on</span>' : '♪ <span>Sound off</span>';
   };
-  audio.onStart(syncSound);
-  sb.addEventListener('click', () => { if (audio.started) audio.setMuted(!audio.muted); syncSound(); setTimeout(syncSound, 50); });
+  sb.addEventListener('click', () => { audio.setMuted(!audio.muted); syncSound(); });
   syncSound();
   $('#btn-skip').addEventListener('click', onSkip);
   $('#btn-replay').addEventListener('click', onReplay);

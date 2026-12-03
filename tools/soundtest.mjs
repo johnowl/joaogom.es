@@ -1,0 +1,23 @@
+// sound must only change via the sound button
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: 'new' });
+const p = await b.newPage(); const logs = [];
+p.on('pageerror', e => logs.push(e.message)); p.on('console', m => m.type() === 'error' && logs.push(m.text()));
+await p.setViewport({ width: 1400, height: 800 });
+await p.goto('http://localhost:5173/', { waitUntil: 'load' });
+await p.waitForFunction('window.__ready === true', { timeout: 45000 }); await new Promise(r => setTimeout(r, 2500));
+const label = () => p.$eval('#btn-sound', e => e.textContent.trim());
+const wait = (ms) => new Promise(r => setTimeout(r, ms));
+const out = { initial: await label() };
+await p.mouse.click(700, 400); await p.keyboard.press('Space');
+await p.click('#btn-skip'); await wait(4000);
+out.afterOtherClicks = await label();
+await p.click('#btn-sound'); await wait(300); out.afterSoundClick = await label();
+await p.evaluate(() => document.querySelectorAll('.chip')[1].click()); await wait(500);
+await p.keyboard.press('Escape'); await p.mouse.click(700, 400); await wait(300);
+out.stillOnAfterOtherClicks = await label();
+await p.click('#btn-sound'); await wait(300); out.afterSecondSoundClick = await label();
+await p.mouse.click(700, 400); await p.click('#btn-replay').catch(() => {}); await wait(300);
+out.stillOffAfterOtherClicks = await label();
+console.log(out, logs);
+await b.close();
