@@ -356,8 +356,25 @@ function building(root) {
   const front = new THREE.ExtrudeGeometry(wallShape(fp), { depth: 0.3, bevelEnabled: false });
   front.translate(0, 0, 5.15);
   root.add(mesh(front, M.stucco));
-  box(root, M.stone, -2.75, -1.58, 0, 1.35, 5.1, 5.5);
-  box(root, M.stone, -8.6, -2.75, 0, 0.45, 5.42, 5.52);
+  // stone pillar + plinth: same brick size on every face (8 courses = 1.35 m), plinth is 3 courses tall
+  const COURSE = 1.35 / 8;
+  stoneBox(root, -2.75, -1.58, 0, COURSE * 8, 5.1, 5.53);
+  stoneBox(root, -8.6, -2.75, 0, COURSE * 3, 5.42, 5.53);
+}
+
+// box whose UVs are in metres, so the stone texture keeps its real brick size whatever the box size
+const STONE_TILE = [1.17, 1.35]; // the texture covers 1.17 m × 1.35 m (8 courses)
+function stoneBox(root, x0, x1, y0, y1, z0, z1) {
+  const m = box(root, M.stone, x0, x1, y0, y1, z0, z1);
+  const g = m.geometry, uv = g.attributes.uv, w = x1 - x0, h = y1 - y0, d = z1 - z0;
+  // BoxGeometry face order: +x, -x, +y, -y, +z, -z (4 vertices each); size of each face in (u, v)
+  const faces = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
+  for (let f = 0; f < 6; f++) for (let i = 0; i < 4; i++) {
+    const k = f * 4 + i;
+    uv.setXY(k, uv.getX(k) * faces[f][0] / STONE_TILE[0], uv.getY(k) * faces[f][1] / STONE_TILE[1]);
+  }
+  uv.needsUpdate = true;
+  return m;
 }
 
 function signPlane(tex, w, h) {
