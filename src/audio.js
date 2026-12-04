@@ -200,6 +200,15 @@ export function createAudio() {
       tone({ freq: 220, freq2: 110, gain: 0.15, d: 0.06 });
       for (let i = 0; i < 4; i++) burst({ at: 0.12 + i * 0.07 + Math.random() * 0.03, freq: 2500 + Math.random() * 2000, q: 1.2, gain: 0.1 + Math.random() * 0.08, d: 0.06 + Math.random() * 0.05 });
     },
+    // caipirinha: ice cubes clinking against glass, then a little "ahh" of fizz
+    caipirinha() {
+      for (let i = 0; i < 5; i++) {
+        const at = 0.05 + i * 0.09 + Math.random() * 0.05, f = 2600 + Math.random() * 1800;
+        tone({ at, freq: f, gain: 0.07 + Math.random() * 0.04, a: 0.002, d: 0.18 + Math.random() * 0.15 });
+        tone({ at, freq: f * 2.76, gain: 0.025, a: 0.002, d: 0.08 });
+      }
+      burst({ at: 0.5, kind: 'white', type: 'highpass', freq: 5000, gain: 0.05, a: 0.05, d: 0.5 });
+    },
     close() { tone({ freq: 180, freq2: 90, gain: 0.14, d: 0.12 }); burst({ freq: 1500, q: 0.7, gain: 0.06, d: 0.08 }); },
     candle() { burst({ kind: 'pink', type: 'lowpass', freq: 500, gain: 0.25, a: 0.02, d: 0.35 }); },
   };

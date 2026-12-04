@@ -9,6 +9,7 @@ import * as T from './textures.js';
 import { SUN_DIR, createSky, createWater, createSand, createIslands, createVegetation, createPavement } from './environment.js';
 import { createRestaurant, HERO, DECK_Y, toWorld, heroLocal } from './restaurant.js';
 import { createTableItems } from './tableItems.js';
+import { createCaipirinha } from './caipirinha.js';
 import { initUI } from './ui.js';
 import { createAudio } from './audio.js';
 import { TIERS, detectTier, createGovernor } from './quality.js';
@@ -176,6 +177,7 @@ function updateSeat() {
 // on narrow screens the four items move closer together so the camera can sit nearer and show them bigger
 function compactTable(k) {
   const f = 1 - 0.3 * k;
+  if (caipirinha) caipirinha.position.x = CAIPI_X * f;
   for (const item of world.table.items) {
     if (item.userData.baseX === undefined) item.userData.baseX = item.position.x;
     item.position.x = item.userData.baseX * f;
@@ -303,6 +305,51 @@ function openItem(section) {
   ui.open(section);
 }
 
+// ---------------- easter egg: Konami code → caipirinha ----------------
+// ↑ ↑ ↓ ↓ ← → ← → B A on a keyboard; on touch screens swipe the arrows, then tap twice
+const CAIPI_X = 0.33;
+let caipirinha = null, caipT = -1, caipWiggle = -1;
+const KONAMI = ['up', 'up', 'down', 'down', 'left', 'right', 'left', 'right', 'b', 'a'];
+let konamiPos = 0;
+function konamiStep(k) {
+  konamiPos = k === KONAMI[konamiPos] ? konamiPos + 1 : k === KONAMI[0] ? 1 : 0;
+  if (konamiPos === KONAMI.length) { konamiPos = 0; serveCaipirinha(); }
+}
+const KEYMAP = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', b: 'b', B: 'b', a: 'a', A: 'a' };
+addEventListener('keydown', (e) => { if (KEYMAP[e.key]) konamiStep(KEYMAP[e.key]); else if (!['Shift', 'Meta', 'Control', 'Alt'].includes(e.key)) konamiPos = 0; });
+let touch0 = null;
+addEventListener('touchstart', (e) => { const t = e.touches[0]; touch0 = { x: t.clientX, y: t.clientY }; }, { passive: true });
+addEventListener('touchend', (e) => {
+  if (!touch0) return;
+  const t = e.changedTouches[0], dx = t.clientX - touch0.x, dy = t.clientY - touch0.y; touch0 = null;
+  if (Math.hypot(dx, dy) < 30) { if (konamiPos >= 8) konamiStep(konamiPos === 8 ? 'b' : 'a'); return; }
+  konamiStep(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+}, { passive: true });
+function serveCaipirinha() {
+  if (!world) return;
+  audio.play('caipirinha');
+  if (caipT < 0) caipT = 0; else caipWiggle = 0; // already served: give it a little clink
+}
+function animateCaipirinha(dt) {
+  let busy = false;
+  if (caipT >= 0 && caipT < 1) {
+    caipT = Math.min(1, caipT + dt / 0.9);
+    const k = caipT, c1 = 1.70158, c3 = c1 + 1;
+    const back = 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); // ease-out-back: overshoot then settle
+    caipirinha.scale.setScalar(Math.max(1e-4, back));
+    caipirinha.position.y = 0.09 * Math.pow(1 - Math.min(1, k * 1.6), 2);
+    caipirinha.rotation.y = (1 - k) * 1.8;
+    busy = true;
+  }
+  if (caipWiggle >= 0) {
+    caipWiggle += dt;
+    caipirinha.rotation.z = Math.sin(caipWiggle * 28) * 0.05 * Math.exp(-caipWiggle * 5);
+    if (caipWiggle > 1) { caipWiggle = -1; caipirinha.rotation.z = 0; }
+    busy = true;
+  }
+  return busy;
+}
+
 // ---------------- labels ----------------
 function updateLabels() {
   const v = new THREE.Vector3();
@@ -360,6 +407,7 @@ function animate(now) {
   L.candle.intensity = 0.1 * f; L.flame.scale.set(0.045 * (0.9 + f * 0.1), 0.075 * f, 1);
   // hover / focus animation for items
   let moving = state.t > TL.hold + TL.walk && !state.seated; // the chair slides in while sitting down
+  if (animateCaipirinha(dt)) { moving = true; needsRender = true; }
   for (const item of world.table.items) {
     const target = item === state.focusItem && ui.isOpen() ? 0.06 : item.userData.hover ? 0.018 : 0;
     const tilt = item === state.focusItem && ui.isOpen() ? 0.25 : 0;
@@ -397,6 +445,11 @@ addEventListener('resize', () => {
 
 (async () => {
   world = await build();
+  // built up front (tiny) so its shaders compile with the rest and the reveal doesn't hitch
+  caipirinha = createCaipirinha();
+  caipirinha.position.set(CAIPI_X, 0, 0.35);
+  caipirinha.scale.setScalar(1e-4);
+  world.table.root.add(caipirinha);
   compactTable(state.seatK);
   ui = initUI({
     onSkip: () => { if (!state.seated) state.skipping = true; },
@@ -414,7 +467,7 @@ addEventListener('resize', () => {
   ui.onStart();
   clock.start();
   window.__ready = true;
-  if (DEV) window.__debug = { updateCamera, camera, state, bokeh, bloom, composer, renderer, scene, world, Q, tierInfo };
+  if (DEV) window.__debug = { serveCaipirinha, updateCamera, camera, state, bokeh, bloom, composer, renderer, scene, world, Q, tierInfo };
   if (DEV) console.info('quality', tierInfo, Q);
   animate();
 })();

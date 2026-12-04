@@ -680,3 +680,39 @@ export function phoneLockTexture() {
   ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.roundRect(W / 2 - 80, H - 34, 160, 9, 5); ctx.fill();
   return tex(c, { wrap: false });
 }
+
+// ---------- caipirinha bits ----------
+// lime cross-section: rind, white pith ring, juicy segments
+export function limeTexture() {
+  const [c, x] = cnv(256, 256);
+  const cx = 128, cy = 128, R = 126;
+  x.fillStyle = '#3f7a1c'; x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.fill();
+  x.fillStyle = '#e9f3c8'; x.beginPath(); x.arc(cx, cy, R * 0.9, 0, Math.PI * 2); x.fill();
+  const r = rng(11);
+  const N = 9;
+  for (let i = 0; i < N; i++) {
+    const a0 = (i / N) * Math.PI * 2 + 0.05, a1 = ((i + 1) / N) * Math.PI * 2 - 0.05;
+    const g = x.createRadialGradient(cx, cy, R * 0.1, cx, cy, R * 0.85);
+    g.addColorStop(0, '#d6eb8a'); g.addColorStop(1, '#a9cf45');
+    x.fillStyle = g;
+    x.beginPath(); x.moveTo(cx + Math.cos((a0 + a1) / 2) * R * 0.1, cy + Math.sin((a0 + a1) / 2) * R * 0.1);
+    x.arc(cx, cy, R * 0.83, a0, a1); x.closePath(); x.fill();
+    // juice vesicles
+    for (let k = 0; k < 40; k++) {
+      const a = a0 + r() * (a1 - a0), d = R * (0.2 + r() * 0.6);
+      x.fillStyle = `rgba(240,255,190,${0.25 + r() * 0.35})`;
+      x.beginPath(); x.ellipse(cx + Math.cos(a) * d, cy + Math.sin(a) * d, 2 + r() * 3, 1 + r() * 1.5, a, 0, Math.PI * 2); x.fill();
+    }
+  }
+  x.fillStyle = '#eef6d4'; x.beginPath(); x.arc(cx, cy, R * 0.1, 0, Math.PI * 2); x.fill();
+  return tex(c, { wrap: false });
+}
+
+// green/white candy stripes for the paper straw
+export function strawTexture() {
+  const [c, x] = cnv(32, 128);
+  x.fillStyle = '#f7f4ea'; x.fillRect(0, 0, 32, 128);
+  x.fillStyle = '#3e9a3a';
+  for (let i = 0; i < 4; i++) { x.save(); x.translate(0, i * 32); x.beginPath(); x.moveTo(0, 0); x.lineTo(32, 16); x.lineTo(32, 30); x.lineTo(0, 14); x.closePath(); x.fill(); x.restore(); }
+  return tex(c, { repeat: [1, 3] });
+}
